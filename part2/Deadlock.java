@@ -31,9 +31,11 @@ public class Deadlock {
     }
 
     static void transfer(Account from, Account to, int amount) {
-        synchronized (from.lock) {
+        Account first = from.name.compareTo(to.name) < 0 ? from : to;
+        Account second = first == from ? to : from;
+        synchronized (first.lock) {
             sleep(100);                 // работа, ради которой держим первый монитор
-            synchronized (to.lock) {
+            synchronized (second.lock) {
                 from.balance -= amount;
                 to.balance += amount;
             }
